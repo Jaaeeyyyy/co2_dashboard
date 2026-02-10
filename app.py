@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from rdkit import Chem
-from rdkit.Chem import Descriptors, Draw  # for molecule depiction
+from rdkit.Chem import Descriptors  # Draw is optional (may require X11 libs)
 
 # Support running via "streamlit run app.py"
 if __package__ in (None, ""):
@@ -226,14 +226,19 @@ def main() -> None:
         else:
             st.error("Invalid prediction")
 
-        # Show molecule depiction
+        # Show molecule depiction (optional; may fail on minimal Linux images)
         try:
-            mol = Chem.MolFromSmiles(smiles)
-            if mol is not None:
-                img = Draw.MolToImage(mol, size=(300, 300))
-                st.image(img, caption="Input structure")
+            from rdkit.Chem import Draw
         except Exception:
-            pass
+            Draw = None
+        if Draw is not None:
+            try:
+                mol = Chem.MolFromSmiles(smiles)
+                if mol is not None:
+                    img = Draw.MolToImage(mol, size=(300, 300))
+                    st.image(img, caption="Input structure")
+            except Exception:
+                pass
 
         # Similarity search
         ref_df = load_reference_smiles()
