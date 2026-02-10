@@ -1,0 +1,1 @@
+"""Package initialisation for the CO₂ dashboard source code."""
